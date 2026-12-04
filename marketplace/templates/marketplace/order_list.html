@@ -1,0 +1,84 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Orders{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if user_role == 'farmer' %}Incoming Orders{% elif user_role == 'admin' %}All Orders{% else %}My Orders{% endif %}</h1>
+    <div class="actions-row">
+        {% if user_role == 'admin' %}
+            <a href="{% url 'admin_order_create' %}" class="btn btn-accent btn-sm">+ Create Order</a>
+        {% endif %}
+        <a href="{% url 'product_list' %}" class="btn btn-primary btn-sm">Browse Produce</a>
+    </div>
+</div>
+
+<div class="card">
+    {% if orders %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Crop</th>
+                        <th>Buyer</th>
+                        <th>Farmer</th>
+                        <th>Qty (kg)</th>
+                        <th>Total (₹)</th>
+                        <th>Delivery Address</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td><a href="{% url 'product_detail' o.product_id %}">{{ o.crop_name }}</a></td>
+                        <td>{{ o.buyer_name }}{% if o.buyer_phone %}<br><small>{{ o.buyer_phone }}</small>{% endif %}</td>
+                        <td>{{ o.farmer_name }}</td>
+                        <td>{{ o.quantity_kg }} kg</td>
+                        <td>₹{{ o.total_price }}</td>
+                        <td>
+                            {{ o.delivery_address }}
+                            {% if o.notes %}<br><small style="color: var(--muted);">Note: {{ o.notes }}</small>{% endif %}
+                        </td>
+                        <td><span class="badge badge-{{ o.status|lower }}">{{ o.status }}</span></td>
+                        <td>
+                            <div class="actions-row">
+                                {% if user_role == 'farmer' or user_role == 'admin' %}
+                                    {% if o.allowed_next_statuses %}
+                                        <form method="post" action="{% url 'order_update_status' o.id %}" class="actions-row">
+                                            {% csrf_token %}
+                                            <select name="status" class="form-control" style="width:auto; padding:0.25rem 0.4rem; font-size:0.82rem;">
+                                                {% for next_status in o.allowed_next_statuses %}
+                                                    <option value="{{ next_status }}">{{ next_status }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                                        </form>
+                                    {% else %}
+                                        <span style="color: var(--muted); font-size: 0.82rem;">Finalized</span>
+                                    {% endif %}
+                                {% endif %}
+                                {% if user_role == 'admin' %}
+                                    <a href="{% url 'admin_order_edit' o.id %}" class="btn btn-secondary btn-sm">Edit</a>
+                                {% endif %}
+                                {% if user_role == 'admin' or user_role == 'buyer' and o.status == 'Pending' or user_role == 'farmer' and o.status == 'Completed' or user_role == 'farmer' and o.status == 'Rejected' %}
+                                    <form method="post" action="{% url 'order_delete' o.id %}" onsubmit="return confirm('{% if user_role == 'buyer' %}Cancel this pending order and restore stock?{% else %}Delete this order record?{% endif %}');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            {% if user_role == 'buyer' %}Cancel Order{% else %}Delete{% endif %}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color: var(--muted);">No orders found.</p>
+    {% endif %}
+</div>
+{% endblock %}

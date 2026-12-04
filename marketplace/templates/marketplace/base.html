@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Rural Produce Marketplace{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'marketplace/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-inner">
+            <a href="{% url 'home' %}" class="brand">Rural Produce Marketplace</a>
+            <div class="nav-links">
+                <a href="{% url 'product_list' %}">Catalog</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}">Dashboard</a>
+                    {% if user_role == 'farmer' or user_role == 'admin' %}
+                        <a href="{% url 'product_create' %}">+ Add Produce</a>
+                    {% endif %}
+                    {% if user_role == 'farmer' %}
+                        <a href="{% url 'product_list' %}?mine=1">My Listings</a>
+                    {% endif %}
+                    <a href="{% url 'order_list' %}">Orders</a>
+                    <a href="{% url 'enquiry_list' %}">Enquiries</a>
+                    {% if user_role == 'admin' %}
+                        <a href="{% url 'admin_users' %}">Manage Users</a>
+                    {% endif %}
+                    <a href="{% url 'profile' %}">Profile</a>
+                    <span class="role-pill">{{ user_role|default:"user" }}</span>
+                    <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}" class="btn btn-accent btn-sm">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        Rural Produce Marketplace &amp; Farmer-to-Buyer Portal &mdash; Direct Farm-to-Market Commerce
+    </footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}{% if is_edit %}Edit User{% else %}Add Farmer or Buyer{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="page-header" style="margin-bottom: 1rem;">
+        <h1>{% if is_edit %}Edit {{ target_role|default:"User"|title }}: {{ target_username }}{% else %}Add Farmer or Buyer{% endif %}</h1>
+        <a href="{% url 'admin_users' %}" class="btn btn-secondary btn-sm">&larr; Back to Users</a>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <div class="actions-row">
+            <button type="submit" class="btn btn-primary">{% if is_edit %}Save Changes{% else %}Create Account{% endif %}</button>
+            <a href="{% url 'admin_users' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

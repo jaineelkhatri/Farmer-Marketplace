@@ -1,0 +1,29 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Reply to Enquiry{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h1 style="margin-bottom: 1rem; color: var(--primary);">Update &amp; Reply to Enquiry</h1>
+    <div style="background: #f9fafb; padding: 0.9rem; border-radius: 6px; margin-bottom: 1rem;">
+        <p><strong>Crop:</strong> {{ enquiry.crop_name }}</p>
+        <p><strong>Buyer:</strong> {{ enquiry.buyer_name }} ({{ enquiry.contact_preference }})</p>
+        <p><strong>Requested Quantity:</strong> {{ enquiry.requested_quantity }} kg</p>
+        <p><strong>Message:</strong> {{ enquiry.message }}</p>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Save Response</button>
+            <a href="{% url 'enquiry_list' %}" class="btn btn-secondary">Back</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

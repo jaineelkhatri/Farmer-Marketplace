@@ -1,0 +1,32 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}{% if is_edit %}Edit Listing{% else %}Add Produce Listing{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 640px; margin: 0 auto;">
+    <h1 style="margin-bottom: 1rem; color: var(--primary);">
+        {% if is_edit %}Edit Produce Listing{% else %}Add New Produce Listing{% endif %}
+    </h1>
+    {% if is_edit and pending_reserved_qty %}
+        <div class="alert alert-warning" style="margin-bottom: 1rem;">
+            <strong>{{ pending_reserved_qty }} kg</strong> is currently reserved by pending orders.
+            The quantity below represents remaining unreserved stock available for new orders.
+        </div>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+        {% for field in form.visible_fields %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <div class="actions-row">
+            <button type="submit" class="btn btn-primary">{% if is_edit %}Update Listing{% else %}Publish Listing{% endif %}</button>
+            <a href="{% url 'product_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

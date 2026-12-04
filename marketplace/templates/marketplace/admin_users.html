@@ -1,0 +1,83 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Manage Farmers &amp; Buyers{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Manage Farmers &amp; Buyers</h1>
+    <div class="actions-row">
+        <a href="{% url 'admin_create_user' %}" class="btn btn-primary btn-sm">+ Add Farmer / Buyer</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">&larr; Dashboard</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 0.75rem;">Registered Farmers ({{ farmers|length }})</h2>
+    {% if farmers %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Location</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for f in farmers %}
+                    <tr>
+                        <td>{{ f.full_name }}</td>
+                        <td>{{ f.username }}</td>
+                        <td>{{ f.email }}</td>
+                        <td>{{ f.phone }}</td>
+                        <td>{{ f.location }}</td>
+                        <td>
+                            <div class="actions-row">
+                                <a href="{% url 'admin_edit_user' f.django_user_id %}" class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="post" action="{% url 'admin_delete_user' f.django_user_id %}" onsubmit="return confirm('Delete farmer {{ f.username }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color: var(--muted);">No farmers registered yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 0.75rem;">Registered Buyers ({{ buyers|length }})</h2>
+    {% if buyers %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Location</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for b in buyers %}
+                    <tr>
+                        <td>{{ b.full_name }}</td>
+                        <td>{{ b.username }}</td>
+                        <td>{{ b.email }}</td>
+                        <td>{{ b.phone }}</td>
+                        <td>{{ b.location }}</td>
+                        <td>
+                            <div class="actions-row">
+                                <a href="{% url 'admin_edit_user' b.django_user_id %}" class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="post" action="{% url 'admin_delete_user' b.django_user_id %}" onsubmit="return confirm('Delete buyer {{ b.username }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color: var(--muted);">No buyers registered yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

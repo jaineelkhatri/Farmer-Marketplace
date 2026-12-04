@@ -1,0 +1,69 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Enquiries{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if user_role == 'farmer' %}Incoming Buyer Enquiries{% elif user_role == 'admin' %}All Enquiries{% else %}My Enquiries{% endif %}</h1>
+    <div class="actions-row">
+        {% if user_role == 'admin' %}
+            <a href="{% url 'admin_enquiry_create' %}" class="btn btn-accent btn-sm">+ Create Enquiry</a>
+        {% endif %}
+        <a href="{% url 'product_list' %}" class="btn btn-primary btn-sm">Browse Produce</a>
+    </div>
+</div>
+
+<div class="card">
+    {% if enquiries %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Crop</th>
+                        <th>Buyer</th>
+                        <th>Farmer</th>
+                        <th>Req. Qty</th>
+                        <th>Contact Pref.</th>
+                        <th>Message &amp; Reply</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in enquiries %}
+                    <tr>
+                        <td><a href="{% url 'product_detail' e.product_id %}">{{ e.crop_name }}</a></td>
+                        <td>{{ e.buyer_name }}{% if e.buyer_phone %}<br><small>{{ e.buyer_phone }}</small>{% endif %}</td>
+                        <td>{{ e.farmer_name }}</td>
+                        <td>{{ e.requested_quantity }} kg</td>
+                        <td>{{ e.contact_preference }}</td>
+                        <td>
+                            <div>{{ e.message }}</div>
+                            {% if e.farmer_reply %}
+                                <div style="margin-top:0.35rem; color: var(--primary);"><strong>Reply:</strong> {{ e.farmer_reply }}</div>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge badge-{{ e.status|lower }}">{{ e.status }}</span></td>
+                        <td>
+                            <div class="actions-row">
+                                {% if user_role == 'farmer' or user_role == 'admin' %}
+                                    <a href="{% url 'enquiry_reply' e.id %}" class="btn btn-primary btn-sm">Reply / Update</a>
+                                {% endif %}
+                                {% if user_role == 'admin' or user_role == 'buyer' or user_role == 'farmer' and e.status == 'Closed' %}
+                                    <form method="post" action="{% url 'enquiry_delete' e.id %}" onsubmit="return confirm('Delete this enquiry?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color: var(--muted);">No enquiries found.</p>
+    {% endif %}
+</div>
+{% endblock %}

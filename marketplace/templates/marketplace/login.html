@@ -1,0 +1,23 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Login - Rural Produce Marketplace{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 440px; margin: 1.5rem auto;">
+    <h1 style="margin-bottom: 1rem; color: var(--primary);">Sign In</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+    </form>
+    <p style="margin-top: 1rem; text-align: center; font-size: 0.92rem;">
+        New to the portal? <a href="{% url 'register' %}">Create an account</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Produce Catalog{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if filters.mine == '1' %}My Produce Listings{% else %}Produce Catalog{% endif %}</h1>
+    {% if user_role == 'farmer' or user_role == 'admin' %}
+        <a href="{% url 'product_create' %}" class="btn btn-primary">+ Add Produce</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <form method="get" class="filter-bar">
+        {% if filters.mine == '1' %}
+            <input type="hidden" name="mine" value="1">
+        {% endif %}
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="id_q">Search</label>
+            <input id="id_q" type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Crop, farmer, location...">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="id_category">Category</label>
+            <select id="id_category" name="category" class="form-control">
+                <option value="">All Categories</option>
+                {% for val, label in categories %}
+                    <option value="{{ val }}" {% if filters.category == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="id_grade">Quality Grade</label>
+            <select id="id_grade" name="quality_grade" class="form-control">
+                <option value="">All Grades</option>
+                {% for val, label in quality_grades %}
+                    <option value="{{ val }}" {% if filters.quality_grade == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="id_min_price">Min ₹/kg</label>
+            <input id="id_min_price" type="number" step="0.5" name="min_price" value="{{ filters.min_price }}" class="form-control" placeholder="0">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="id_max_price">Max ₹/kg</label>
+            <input id="id_max_price" type="number" step="0.5" name="max_price" value="{{ filters.max_price }}" class="form-control" placeholder="Any">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="id_avail">Availability</label>
+            <select id="id_avail" name="availability" class="form-control">
+                <option value="all" {% if filters.availability == 'all' %}selected{% endif %}>All</option>
+                <option value="available" {% if filters.availability == 'available' %}selected{% endif %}>Available Only</option>
+            </select>
+        </div>
+        <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{% url 'product_list' %}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+{% if products %}
+    <div class="product-grid">
+        {% for p in products %}
+            <div class="product-card">
+                <div>
+                    <div class="actions-row" style="justify-content: space-between; margin-bottom: 0.4rem;">
+                        <span class="badge badge-neutral">{{ p.category }}</span>
+                        {% if p.status == 'Available' %}
+                            <span class="badge badge-available">Available</span>
+                        {% else %}
+                            <span class="badge badge-out">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                    <h3><a href="{% url 'product_detail' p.id %}">{{ p.crop_name }}</a></h3>
+                    <p style="color: var(--muted); font-size: 0.9rem;">
+                        {{ p.farmer_name }} &bull; {{ p.location }}
+                    </p>
+                    <p style="font-size: 0.9rem; margin-top: 0.4rem;">
+                        Grade: <strong>{{ p.quality_grade }}</strong> &bull;
+                        Qty: <strong>{{ p.available_quantity }} kg</strong>
+                    </p>
+                    <p style="font-size: 0.85rem; color: var(--muted);">Harvest: {{ p.harvest_date }}</p>
+                </div>
+                <div>
+                    <div class="actions-row" style="justify-content: space-between; margin-bottom: 0.6rem;">
+                        <span class="product-price">₹{{ p.price_per_kg }}/kg</span>
+                        <a href="{% url 'product_detail' p.id %}" class="btn btn-primary btn-sm">View</a>
+                    </div>
+                    {% if user_role == 'admin' or user_role == 'farmer' and p.farmer_id == user.id %}
+                        <div class="actions-row">
+                            <a href="{% url 'product_edit' p.id %}" class="btn btn-secondary btn-sm">Edit</a>
+                            <form method="post" action="{% url 'product_delete' p.id %}" onsubmit="return confirm('Delete this listing?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <p style="color: var(--muted);">No produce listings match your search criteria.</p>
+    </div>
+{% endif %}
+{% endblock %}

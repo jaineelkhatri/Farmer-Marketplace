@@ -1,0 +1,86 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Buyer Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Buyer Dashboard</h1>
+    <div class="actions-row">
+        <a href="{% url 'product_list' %}" class="btn btn-primary">Browse Produce</a>
+        <a href="{% url 'order_list' %}" class="btn btn-secondary">My Orders</a>
+        <a href="{% url 'enquiry_list' %}" class="btn btn-secondary">My Enquiries</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Available Products</div>
+        <div class="stat-value">{{ available_products }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">My Enquiries</div>
+        <div class="stat-value">{{ my_enquiries }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">My Pending Orders</div>
+        <div class="stat-value">{{ my_pending_orders }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">My Completed Orders</div>
+        <div class="stat-value">{{ my_completed_orders }}</div>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <h2 style="margin-bottom: 0.75rem;">My Recent Orders</h2>
+        {% if recent_orders %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Crop</th><th>Farmer</th><th>Qty</th><th>Total</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for o in recent_orders %}
+                        <tr>
+                            <td>{{ o.crop_name }}</td>
+                            <td>{{ o.farmer_name }}</td>
+                            <td>{{ o.quantity_kg }} kg</td>
+                            <td>₹{{ o.total_price }}</td>
+                            <td><span class="badge badge-{{ o.status|lower }}">{{ o.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: var(--muted);">You haven't placed any orders yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom: 0.75rem;">My Recent Enquiries</h2>
+        {% if recent_enquiries %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Crop</th><th>Farmer</th><th>Req. Qty</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for e in recent_enquiries %}
+                        <tr>
+                            <td>{{ e.crop_name }}</td>
+                            <td>{{ e.farmer_name }}</td>
+                            <td>{{ e.requested_quantity }} kg</td>
+                            <td><span class="badge badge-{{ e.status|lower }}">{{ e.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: var(--muted);">You haven't sent any enquiries yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

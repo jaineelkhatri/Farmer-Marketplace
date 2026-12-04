@@ -1,0 +1,50 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Home - Rural Produce Marketplace{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Fresh Rural Produce, Direct from Farmers</h1>
+    <p>Connecting local farmers directly with buyers for transparent pricing, verified quality grades, and seamless bulk or retail orders.</p>
+    <div class="actions-row">
+        <a href="{% url 'product_list' %}" class="btn btn-accent">Browse Produce Catalog</a>
+        <a href="{% url 'register' %}" class="btn btn-secondary">Register as Farmer or Buyer</a>
+        <a href="{% url 'login' %}" class="btn btn-secondary">Sign In</a>
+    </div>
+</section>
+
+<div class="page-header">
+    <h2>Featured Available Produce</h2>
+    <a href="{% url 'product_list' %}" class="btn btn-primary btn-sm">View All Listings</a>
+</div>
+
+{% if featured_products %}
+    <div class="product-grid">
+        {% for p in featured_products %}
+            <div class="product-card">
+                <div>
+                    <div class="actions-row" style="justify-content: space-between; margin-bottom: 0.4rem;">
+                        <span class="badge badge-neutral">{{ p.category }}</span>
+                        <span class="badge badge-available">{{ p.status }}</span>
+                    </div>
+                    <h3><a href="{% url 'product_detail' p.id %}">{{ p.crop_name }}</a></h3>
+                    <p style="color: var(--muted); font-size: 0.9rem;">
+                        Farmer: {{ p.farmer_name }} &bull; {{ p.location }}
+                    </p>
+                    <p style="font-size: 0.9rem; margin-top: 0.4rem;">
+                        Grade: <strong>{{ p.quality_grade }}</strong> &bull; Stock: <strong>{{ p.available_quantity }} kg</strong>
+                    </p>
+                </div>
+                <div class="actions-row" style="justify-content: space-between;">
+                    <span class="product-price">₹{{ p.price_per_kg }}/kg</span>
+                    <a href="{% url 'product_detail' p.id %}" class="btn btn-primary btn-sm">View Details</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <p>No produce listings available yet. Register as a farmer to list your harvest!</p>
+    </div>
+{% endif %}
+{% endblock %}
